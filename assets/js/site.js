@@ -17,6 +17,10 @@ document.querySelectorAll("[data-book]").forEach((btn) => {
   }
 });
 
+// While booking isn't open, take "Lessons with Pat" out of the top menu so
+// visitors aren't sent to buttons they can't use. The prices stay on the page.
+if (!BOOKING_URL) document.querySelectorAll("[data-booking-link]").forEach((a) => a.remove());
+
 // ---- Mobile menu -----------------------------------------------------------
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".site-nav");
