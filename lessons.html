@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Lessons — Murphy's Guitar Lab</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <meta name="description" content="Free step-by-step guitar lessons with Pat: a tuner, metronome and backing band built in. No sign-up and no reading music."/>
 <meta property="og:title" content="Guitar lessons with Pat — Murphy's Guitar Lab"/>
 <meta property="og:description" content="Free step-by-step guitar lessons with a tuner and backing band built in. No sign-up, no reading music."/>
@@ -92,6 +93,24 @@ table.grid th,table.grid td{border:1px solid var(--border);padding:.5rem;text-al
 .pitch.on{background:#1e3d2c}
 .jam-board{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .jam-board .card{text-align:center}
+.g3d{margin:.8rem 0 1.1rem}
+.g3d-stage{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:1px solid var(--border);
+  background:radial-gradient(120% 90% at 50% 18%,#2A4A53 0%,#173037 45%,#0B171B 100%)}
+.g3d-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.g3d-stage canvas:active{cursor:grabbing}
+.g3d-hint{position:absolute;left:12px;bottom:10px;padding:.25rem .65rem;border-radius:99px;background:rgba(14,28,33,.72);color:var(--muted);font-size:.78rem;pointer-events:none;transition:opacity .6s}
+.g3d-stage.used .g3d-hint{opacity:0}
+.g3d-load{display:grid;place-items:center;color:var(--muted);font-size:.9rem;height:100%}
+.g3d-load::before{content:"";width:34px;height:34px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent-text);animation:g3dspin 1s linear infinite;margin-bottom:.6rem}
+.g3d-load{grid-auto-flow:row;align-content:center;justify-items:center}
+@keyframes g3dspin{to{transform:rotate(360deg)}}
+.g3d-bar{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 0}
+.g3d-bar button,.g3d-views button,.g3d-chips button{font-size:.86rem;padding:.4rem .8rem}
+.g3d-bar button.on,.g3d-views button.on,.g3d-chips button.on{background:var(--surface);border-color:var(--accent-text);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent-text)}
+.g3d-views,.g3d-chips{display:flex;flex-wrap:wrap;gap:.45rem;width:100%}
+.g3d-chips button{min-width:2.9rem;padding:.35rem .6rem}
+.g3d-cap{margin:.55rem 0 0;min-height:3.2em;color:var(--text)}
+.g3d-off{margin:0;padding:1rem;color:var(--muted);text-align:center;display:grid;place-items:center;height:100%}
 .chord-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem;margin:.6rem 0}
 .chord-lib .card{margin:0;display:flex;flex-direction:column;gap:.4rem}
 .chord-lib .ch-top{display:flex;gap:.6rem;align-items:flex-start}
@@ -165,6 +184,7 @@ div.pat-btn{cursor:default}
 .checklist li::before{content:"✓";position:absolute;left:0;top:0;color:var(--good);font-weight:700}
 a.btn-link{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font:650 .86rem Outfit,sans-serif;border-radius:999px;padding:.6rem 1.1rem}
 a.btn-link:hover{background:var(--accent-hover)}
+@media(max-width:700px){.g3d-stage{aspect-ratio:1/1}}
 @media(max-width:900px){
   :root{--side:0px}
   .app{grid-template-columns:1fr}
@@ -308,6 +328,7 @@ function lesson(o){
   pager(o.prev,o.next,o.foot);
 }
 // Start each lesson by reviewing an earlier one, so old skills don't fade.
+function g3d(mode,attrs=""){return `<div class="g3d" data-mode="${mode}" ${attrs}><div class="g3d-stage"><div class="g3d-load">Loading the 3D guitar…</div></div></div>`;}
 function back(id,label){return `<a href="#${id}" onclick="show('${id}');return false">${label}</a>`;}
 const WARMUP={
   pH:`Tune up with the ${back("p1","tuner in Lesson 1")}. Say each string name out loud as you play it.`,
@@ -404,7 +425,10 @@ document.getElementById("p0").innerHTML=patHero("wave","Hi, I'm Pat. Click me an
 document.getElementById("p1").innerHTML=lesson({id:"p1",eyebrow:"Lesson 1",title:"Meet your guitar",prev:"p0",next:"pH",
 tip:`if a note buzzes, slide your finger closer to the metal fret bar. You don't need to press as hard as you think.`,
 learn:["What the six strings are called","What a fret is and how frets are numbered","Which finger is which"],
-body:`<h3>The six strings</h3>
+body:`<h3>Your guitar in 3D</h3>
+<p>Drag the guitar to turn it. Tap a part's name to zoom in, and tap any string to hear it.</p>
+${g3d("parts")}
+<h3>The six strings</h3>
 <p>From the <strong>thickest</strong> string (closest to your face when you hold the guitar) to the <strong>thinnest</strong>, the strings are <strong>E A D G B E</strong>.</p>
 <p>Memory trick: <em>Eddie Ate Dynamite, Good Bye Eddie.</em> The thick one is called <strong>low E</strong> and the thin one <strong>high e</strong>. Tap a string to hear it:</p>
 <div class="row" id="openStrings"></div>
@@ -485,6 +509,9 @@ E|------------`)}
 <h3>When numbers stack up</h3>
 <p>Numbers written straight above each other are played <strong>at the same time</strong>. That's a <strong>chord</strong>. This one is Em — your first chord, coming next lesson:</p>
 <pre class="tab">${TAB_EM}</pre>
+<h3>See it in 3D: tab is a picture of the strings</h3>
+<p>Press the buttons in order. Watch the tab lie down on the strings, then see where each number lands.</p>
+${g3d("tab")}
 <h3 id="chords">Every cowboy chord, as tab and as a finger picture</h3>
 <p>These are the <strong>cowboy chords</strong> (also called open chords) — the 15 shapes behind most campfire, country, folk and rock songs. You don't need them yet. Use this as your chart to look back at.</p>
 <p>Each card shows the same chord two ways:</p>
@@ -509,6 +536,9 @@ body:`<h3>How to read a chord diagram</h3>
 <li><strong>○</strong> means play that string open. <strong>×</strong> means don't play that string.</li>
 </ul>
 <div class="row" id="emCard"></div>
+<h3>Em on a real neck</h3>
+<p>The diagram and your guitar show the same thing from two angles. Press <strong>Diagram view</strong> and watch the neck stand up, then go back to <strong>Your view</strong>. Tap a string to hear it.</p>
+${g3d("chord",'data-chord="Em"')}
 <h3>Try it</h3>
 <ol class="steps">
 <li>Put finger 2 on the A string, fret 2. Put finger 3 on the D string, fret 2.</li>
@@ -673,6 +703,9 @@ body:`<p>They're called <strong>open chords</strong> because they use open strin
 <div class="row" id="cowboyMajors"></div>
 <h3>Minor chords <span class="hint">— darker, sadder sound</span></h3>
 <div class="row" id="cowboyMinors"></div>
+<h3>Every chord in 3D</h3>
+<p>Pick a chord to see the shape on the neck and hear it. Switch to <strong>Diagram view</strong> to match it with the pictures above.</p>
+${g3d("chord",'data-chords="C A G E D Am Em Dm A7 B7 C7 D7 E7 G7 F"')}
 <p>Learn each new chord with the ${back("p4","one-minute challenge")}. It has pairs for G ↔ C, C ↔ D, D ↔ G and Am ↔ C.</p>
 <p>Want the rest? The seventh chords (A7, B7, C7, D7, E7, G7) are on the ${back("p2","chord chart in Lesson 3")}.</p>
 <p class="plain"><strong>F is the hardest chord here.</strong> This is the small, easier version: finger 1 lies flat across the two thinnest strings. Give it a few weeks — everyone struggles with F.</p>
@@ -1055,6 +1088,19 @@ function chordLibrary(){
   });
 }
 chordLibrary();
+
+// ---- 3D guitar ------------------------------------------------------------------
+// three.js is only downloaded when a 3D view first scrolls into sight.
+window.GUITAR={CHORDS,OPEN_MIDI,pluck};
+(function(){
+  const hosts=document.querySelectorAll(".g3d"); if(!hosts.length) return;
+  const off=(msg)=>hosts.forEach(h=>{if(!h.classList.contains("g3d-on"))h.querySelector(".g3d-stage").innerHTML=`<p class="g3d-off">${msg}</p>`;});
+  let gl=false;try{const c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"));}catch(e){}
+  if(!gl||!("IntersectionObserver" in window)){off("The 3D view isn't available on this device. The pictures on this page show the same thing.");return;}
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
+    import("./assets/js/guitar3d.js?v=1").then(m=>m.init(window.GUITAR)).catch(()=>off("The 3D view couldn't load. Check your connection and reload the page."));},{rootMargin:"300px"});
+  hosts.forEach(h=>io.observe(h));
+})();
 
 const BEG=[{s:0,f:5,midi:45,l:"A"},{s:0,f:8,midi:48,l:"C"},{s:1,f:5,midi:50,l:"D"},{s:1,f:7,midi:52,l:"E"},{s:2,f:5,midi:55,l:"G"},{s:2,f:7,midi:57,l:"A"},{s:4,f:5,midi:64,l:"E"},{s:5,f:8,midi:72,l:"C"}];
 const PLY=[{s:0,f:5,midi:45,l:"A"},{s:0,f:8,midi:48,l:"C"},{s:1,f:5,midi:50,l:"D"},{s:1,f:7,midi:52,l:"E"},{s:4,f:8,midi:67,l:"G"},{s:4,f:5,midi:64,l:"E"},{s:5,f:5,midi:69,l:"A"},{s:5,f:8,midi:72,l:"C"}];
